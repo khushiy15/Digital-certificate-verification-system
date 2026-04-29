@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Certificate Generated</title>
+    <style>
+        body { font-family: 'Times New Roman', serif; text-align: center; background-color: #f0f0f0; padding: 50px; }
+        .certificate-container { 
+            background: white; 
+            padding: 40px; 
+            border: 15px double #b8860b; 
+            width: 700px; 
+            margin: auto; 
+            box-shadow: 0 0 20px rgba(0,0,0,0.2); 
+            position: relative;
+        }
+        h1 { color: #b8860b; font-size: 40px; margin-bottom: 5px; }
+        .details { font-size: 20px; line-height: 1.6; margin: 30px 0; }
+        .qr-section { margin-top: 30px; }
+        .qr-section img { border: 1px solid #ddd; padding: 5px; }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.1; font-size: 100px; z-index: 0; color: grey; pointer-events: none; }
+        .content { position: relative; z-index: 1; }
+    </style>
+</head>
+<body>
+
+<div class="certificate-container">
+    <div class="watermark">GENUINE</div>
+    <div class="content">
+        <h1>Digital Certificate</h1>
+        <p>This is to certify that</p>
+        <h2 th:text="${cert.name}" style="font-size: 35px; text-decoration: underline;">Student Name</h2>
+        <div class="details">
+            <p th:if="${cert.documentType != null and !#strings.isEmpty(cert.documentType)}">Document Type: <strong th:text="${cert.documentType}"></strong></p>
+            <p>Enrollment No: <strong th:text="${cert.enrollmentNo}"></strong></p>
+            <p th:if="${cert.documentNumber != null and !#strings.isEmpty(cert.documentNumber)}">Document Number: <strong th:text="${cert.documentNumber}"></strong></p>
+            <p th:if="${cert.dateOfBirth != null and !#strings.isEmpty(cert.dateOfBirth)}">Date of Birth: <strong th:text="${cert.dateOfBirth}"></strong></p>
+            <p th:if="${cert.fatherName != null and !#strings.isEmpty(cert.fatherName)}">Father Name: <strong th:text="${cert.fatherName}"></strong></p>
+            <p th:if="${cert.address != null and !#strings.isEmpty(cert.address)}">Address: <strong th:text="${cert.address}"></strong></p>
+            <p th:if="${cert.nationality != null and !#strings.isEmpty(cert.nationality)}">Nationality: <strong th:text="${cert.nationality}"></strong></p>
+            <p th:if="${cert.expiryDate != null and !#strings.isEmpty(cert.expiryDate)}">Expiry Date: <strong th:text="${cert.expiryDate}"></strong></p>
+            <p th:if="${cert.semester != null and !#strings.isEmpty(cert.semester)}">Semester: <strong th:text="${cert.semester}"></strong></p>
+            <p th:if="${cert.resultStatus != null and !#strings.isEmpty(cert.resultStatus)}">Result Status: <strong th:text="${cert.resultStatus}"></strong></p>
+            <p th:if="${cert.sgpa != null and !#strings.isEmpty(cert.sgpa)}">SGPA: <strong th:text="${cert.sgpa}"></strong></p>
+            <p th:if="${cert.cgpa != null and !#strings.isEmpty(cert.cgpa)}">CGPA: <strong th:text="${cert.cgpa}"></strong></p>
+            <p th:if="${cert.grade != null and !#strings.isEmpty(cert.grade)}">Grade Obtained: <strong th:text="${cert.grade}"></strong></p>
+            <p th:if="${cert.date != null and !#strings.isEmpty(cert.date)}">Issue Date: <strong th:text="${cert.date}"></strong></p>
+        </div>
+
+        <div class="qr-section">
+            <img th:src="'data:image/png;base64,' + ${qrCode}" alt="Verification QR Code">
+            <p style="font-size: 12px; color: grey;">Scan to Verify Authenticity</p>
+        </div>
+    </div>
+</div>
+
+<br>
+<a href="/add">Add Another</a> | <a href="/">Go Home</a>
+
+</body>
+</html>

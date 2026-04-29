@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error - VALID_8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-slate-800 rounded-3xl p-8 shadow-2xl border border-slate-700">
+        <h1 class="text-4xl font-bold text-red-500 mb-4">Verification System Error</h1>
+        <p class="text-slate-300 mb-6">Something went wrong while processing your request. This is likely due to missing native libraries or configuration issues.</p>
+        
+        <div class="bg-black/30 p-4 rounded-xl font-mono text-sm mb-6 overflow-auto max-h-60">
+            <p><span class="text-slate-500">Status:</span> <span th:text="${status}">500</span></p>
+            <p class="mt-2"><span class="text-slate-500">Message:</span> <span th:text="${message}">Error Message</span></p>
+            <p th:if="${exception}" class="mt-2 text-red-400">
+                <span class="text-slate-500">Exception:</span> <span th:text="${exception}">Stack trace...</span>
+            </p>
+        </div>
+
+        <div class="space-y-4">
+            <h3 class="text-lg font-semibold text-slate-200">Troubleshooting Tips:</h3>
+            <ul class="list-disc list-inside text-slate-400 text-sm space-y-1">
+                <li>Ensure <strong>Tesseract OCR</strong> is installed on your system.</li>
+                <li>Verify <strong>TESSDATA_PREFIX</strong> is correctly set.</li>
+                <li>Check if the <strong>tessdata</strong> folder is present in the project root.</li>
+                <li>Ensure all native dependencies (.dll/.so) are in the library path.</li>
+            </ul>
+        </div>
+
+        <div class="mt-8">
+            <a href="/" class="inline-block px-6 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl transition font-semibold text-white">
+                Return to Hub
+            </a>
+        </div>
+    </div>
+</body>
+</html>

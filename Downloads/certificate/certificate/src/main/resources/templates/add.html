@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Add Certificate</title>
+  <style>
+    .form-group { margin-bottom: 14px; }
+    .hidden { display: none; }
+    input, select, textarea { width: 260px; padding: 8px; }
+    textarea { min-height: 80px; resize: vertical; }
+  </style>
+</head>
+<body>
+
+<h2>Add Certificate</h2>
+
+<form action="/save" method="post">
+  <div class="form-group">
+    <select id="documentType" name="documentType" required>
+      <option value="Result">Result</option>
+      <option value="Aadhaar Card">Aadhaar Card</option>
+      <option value="Driving License">Driving License</option>
+      <option value="Voter ID Card">Voter ID Card</option>
+      <option value="Passport">Passport</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <input type="text" name="name" id="nameField" placeholder="Enter Full Name" required>
+  </div>
+
+  <div class="form-group" id="enrollmentGroup">
+    <input type="text" name="enrollmentNo" id="enrollmentField" placeholder="Enter Enrollment No" required>
+  </div>
+
+  <div class="form-group hidden" id="documentNumberGroup">
+    <input type="text" name="documentNumber" id="documentNumberField" placeholder="Enter Document Number">
+  </div>
+
+  <div class="form-group hidden" id="dobGroup">
+    <input type="text" name="dateOfBirth" id="dobField" placeholder="Enter Date of Birth">
+  </div>
+
+  <div class="form-group hidden" id="fatherNameGroup">
+    <input type="text" name="fatherName" id="fatherNameField" placeholder="Enter Father Name">
+  </div>
+
+  <div class="form-group hidden" id="addressGroup">
+    <textarea name="address" id="addressField" placeholder="Enter Address"></textarea>
+  </div>
+
+  <div class="form-group hidden" id="nationalityGroup">
+    <input type="text" name="nationality" id="nationalityField" placeholder="Enter Nationality">
+  </div>
+
+  <div class="form-group hidden" id="expiryDateGroup">
+    <input type="text" name="expiryDate" id="expiryDateField" placeholder="Enter Expiry Date">
+  </div>
+
+  <div class="form-group result-only" id="semesterGroup">
+    <input type="text" name="semester" placeholder="Enter Semester (e.g., V SEMESTER)">
+  </div>
+  <div class="form-group result-only" id="sgpaGroup">
+    <input type="text" name="sgpa" placeholder="Enter SGPA (e.g., 7.14)">
+  </div>
+  <div class="form-group result-only" id="cgpaGroup">
+    <input type="text" name="cgpa" placeholder="Enter CGPA (e.g., 7.31)">
+  </div>
+  <div class="form-group result-only" id="resultStatusGroup">
+    <input type="text" name="resultStatus" placeholder="Enter Result Status (e.g., PASS)">
+  </div>
+  <div class="form-group">
+    <input type="text" name="date" id="dateField" placeholder="Enter Issue Date if needed">
+  </div>
+  <div class="form-group hidden" id="gradeGroup">
+    <input type="text" name="grade" placeholder="Enter Overall Grade if needed">
+  </div>
+  <button type="submit">Save Certificate</button>
+ </form>
+
+ <script>
+   const documentType = document.getElementById('documentType');
+   const enrollmentGroup = document.getElementById('enrollmentGroup');
+   const enrollmentField = document.getElementById('enrollmentField');
+   const documentNumberGroup = document.getElementById('documentNumberGroup');
+   const documentNumberField = document.getElementById('documentNumberField');
+   const dobGroup = document.getElementById('dobGroup');
+   const fatherNameGroup = document.getElementById('fatherNameGroup');
+   const addressGroup = document.getElementById('addressGroup');
+   const nationalityGroup = document.getElementById('nationalityGroup');
+   const expiryDateGroup = document.getElementById('expiryDateGroup');
+   const dateField = document.getElementById('dateField');
+   const resultOnlyGroups = document.querySelectorAll('.result-only');
+   const gradeGroup = document.getElementById('gradeGroup');
+
+   function setVisible(group, visible) {
+     group.classList.toggle('hidden', !visible);
+   }
+
+   function updateForm() {
+     const type = documentType.value;
+     const isResult = type === 'Result';
+
+     setVisible(enrollmentGroup, isResult);
+     enrollmentField.required = isResult;
+
+     setVisible(documentNumberGroup, !isResult);
+     documentNumberField.required = !isResult;
+
+     resultOnlyGroups.forEach(group => setVisible(group, isResult));
+     setVisible(gradeGroup, isResult);
+
+     setVisible(dobGroup, type !== 'Result');
+     setVisible(fatherNameGroup, type === 'Aadhaar Card' || type === 'Result');
+     setVisible(addressGroup, type === 'Aadhaar Card' || type === 'Driving License' || type === 'Passport' || type === 'Voter ID Card');
+     setVisible(nationalityGroup, type === 'Passport');
+     setVisible(expiryDateGroup, type === 'Driving License' || type === 'Passport');
+
+     if (type === 'Aadhaar Card') {
+       documentNumberField.placeholder = 'Enter Aadhaar Number';
+       dateField.placeholder = 'Enter Aadhaar Issue Date if needed';
+     } else if (type === 'Driving License') {
+       documentNumberField.placeholder = 'Enter Driving License Number';
+       dateField.placeholder = 'Enter License Issue Date';
+     } else if (type === 'Voter ID Card') {
+       documentNumberField.placeholder = 'Enter Voter ID Number';
+       dateField.placeholder = 'Enter Voter Card Issue Date if needed';
+     } else if (type === 'Passport') {
+       documentNumberField.placeholder = 'Enter Passport Number';
+       dateField.placeholder = 'Enter Passport Issue Date';
+     } else {
+       documentNumberField.placeholder = 'Enter Document Number';
+       dateField.placeholder = 'Enter Issue Date if needed';
+     }
+   }
+
+   documentType.addEventListener('change', updateForm);
+   updateForm();
+ </script>
+
+</body>
+</html>

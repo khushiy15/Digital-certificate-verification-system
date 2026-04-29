@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Result - VALID_8 Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+        
+        /* Category Themes */
+        .theme-aadhaar { background: #eff6ff; border-color: #3b82f6; } /* Blue */
+        .theme-pan { background: #fffbeb; border-color: #f59e0b; }    /* Mustard/Amber */
+        .theme-result { background: #f0fdf4; border-color: #22c55e; } /* Green */
+        .theme-dl { background: #fff1f2; border-color: #f43f5e; }     /* Rose */
+        .theme-voter { background: #f5f3ff; border-color: #8b5cf6; }  /* Violet */
+        .theme-passport { background: #fafaf9; border-color: #78716c; } /* Stone */
+
+        .icon-aadhaar { background: #3b82f6; color: white; }
+        .icon-pan { background: #f59e0b; color: white; }
+        .icon-result { background: #22c55e; color: white; }
+        
+        .badge-aadhaar { background: #3b82f6; }
+        .badge-pan { background: #f59e0b; }
+        .badge-result { background: #22c55e; }
+        .badge-dl { background: #f43f5e; }
+        .badge-voter { background: #8b5cf6; }
+        .badge-passport { background: #78716c; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-2xl w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-200">
+        
+        <!-- Status Header -->
+        <div class="p-10 text-center relative" 
+             th:classappend="${status == 'valid' ? 'theme-' + (category != null ? category : 'result') : (status == 'fraud' || status == 'tampered' ? 'bg-rose-50' : 'bg-amber-50')}">
+            
+            <!-- Document Type Badge -->
+            <div th:if="${status == 'valid'}" 
+                 class="absolute top-6 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.2em] text-white shadow-sm"
+                 th:classappend="'badge-' + (category != null ? category : 'result')"
+                 th:text="${(category != null ? category : 'RESULT').toUpperCase()}">
+                DOCUMENT
+            </div>
+
+            <div class="w-24 h-24 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl transform -rotate-2" 
+                 th:classappend="${status == 'valid' ? 'icon-' + (category != null ? category : 'result') : 'bg-rose-500 text-white'}">
+                <span class="text-5xl" th:text="${status == 'valid' ? '✓' : '✕'}"></span>
+            </div>
+            
+            <h2 class="text-4xl font-black tracking-tighter uppercase mb-4" 
+                th:text="${status == 'valid' ? 'Verified' : 'Alert'}"
+                th:classappend="${status == 'valid' ? 'text-slate-900' : 'text-rose-600'}"></h2>
+            
+            <p class="text-xl font-bold leading-tight px-6" 
+               th:text="${message}"
+               th:classappend="${status == 'valid' ? 'text-slate-800' : 'text-rose-900'}"></p>
+        </div>
+
+        <div class="p-10">
+            <!-- Confidence Score Section -->
+            <div class="mb-12 p-8 bg-slate-50 rounded-[3rem] border border-slate-200 shadow-inner">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <span class="text-[11px] font-black text-slate-400 uppercase tracking-[0.3em]">AI Engine Integrity Score</span>
+                        <h4 class="text-2xl font-bold text-slate-800">VALID_8 Analysis</h4>
+                    </div>
+                    <span class="text-5xl font-black italic text-indigo-600" 
+                          th:text="${confidenceScore != null ? confidenceScore + '%' : 'Processing...'}">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-5 p-1.5 shadow-inner">
+                    <div th:if="${confidenceScore != null}" class="h-full rounded-full transition-all duration-1000 shadow-md" 
+                         th:style="'width: ' + ${confidenceScore} + '%; background: linear-gradient(90deg, #4f46e5, #8b5cf6)'">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Extracted Data Section -->
+            <div th:if="${status == 'valid'}" class="space-y-6 mb-10">
+                <div class="flex justify-between items-center p-6 bg-white rounded-3xl border border-slate-100 shadow-sm">
+                    <span class="text-sm font-black text-slate-400 uppercase tracking-widest">
+                        <!-- Dynamic Label Logic -->
+                        <span th:if="${category == 'aadhaar'}">Aadhaar Number</span>
+                        <span th:if="${category == 'pan'}">PAN Number</span>
+                        <span th:if="${category == 'dl'}">Driving Licence No</span>
+                        <span th:if="${category == 'voter'}">Voter ID/EPIC No</span>
+                        <span th:if="${category == 'passport'}">Passport Number</span>
+                        <span th:if="${category == 'result' || category == null}">Enrollment No</span>
+                    </span>
+                    <span class="font-mono font-black text-indigo-700 text-xl tracking-tighter" th:text="${extractedId}">-</span>
+                </div>
+                <div class="p-5 bg-slate-900 rounded-2xl text-white flex justify-between items-center shadow-2xl">
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Secure Session ID</span>
+                    <span class="font-mono text-xs text-indigo-400 font-bold" th:text="${certId}">-</span>
+                </div>
+            </div>
+
+            <!-- Risk Details -->
+            <div th:if="${status == 'fraud' || status == 'tampered'}" class="mb-10 p-8 border-2 border-rose-200 bg-rose-50 rounded-[2.5rem]">
+                <h3 class="text-rose-800 font-black mb-4 flex items-center gap-3 uppercase tracking-tighter text-lg">
+                    <span>🚩</span> Security Layer Findings
+                </h3>
+                <div class="space-y-4 text-sm font-bold">
+                    <p class="text-rose-900 flex gap-3">
+                        <span class="text-rose-300">●</span> 
+                        <span th:text="${riskReasons}">Internal checks failed.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Download Button -->
+            <div th:if="${status == 'valid'}" class="text-center">
+                <a th:href="@{'/download/' + ${certId}}"
+                   class="w-full inline-block bg-indigo-600 text-white px-10 py-5 rounded-3xl font-black uppercase tracking-[0.15em] text-sm hover:bg-indigo-700 transition-all shadow-2xl shadow-indigo-300/50 hover:-translate-y-1 active:scale-95">
+                   Download Verified Certificate
+                </a>
+                <p class="text-[11px] text-slate-400 mt-6 font-black uppercase tracking-widest italic opacity-60">Verified via Neural Cloud-Fallback Engine</p>
+            </div>
+
+            <!-- Action Link -->
+            <div class="mt-10 text-center">
+                <a href="/" class="text-slate-400 font-black text-xs uppercase tracking-widest hover:text-indigo-600 transition flex items-center justify-center gap-3 group">
+                    <span class="group-hover:-translate-x-2 transition-transform">←</span> Back to Hub
+                </a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
